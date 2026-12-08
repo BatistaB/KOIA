@@ -4,7 +4,7 @@
     {
       "name": "koexa-web",
       "runtimeExecutable": "C:\\Program Files\\nodejs\\node.exe",
-      "runtimeArgs": ["app/web/node_modules/vite/bin/vite.js", "app/web"],
+      "runtimeArgs": ["KOEXA/app/web/node_modules/vite/bin/vite.js", "KOEXA/app/web"],
       "port": 5173
     }
   ]

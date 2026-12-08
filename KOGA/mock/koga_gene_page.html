@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en" data-base="__BASE__" data-koexa="__KOEXA__">
+<meta charset="utf-8">
+<title>KOGA Gene Page</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reference atlas page for researchers
+   IDEA a lab notebook entry where every fact carries its provenance mark
+   PICTURE the protein drawn to scale (signal peptide, Pfam domains, PTMs) + KOEXA expression strip
+   COLOUR white ground, koji-spore green leading, saffron for the chosen answer, evidence greys
+   TYPE Inter Tight 700 display + Inter text, IBM Plex Mono for identifiers
+   LAYOUT laptop: gene title left, at-a-glance figures right, protein map full width below; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121410);--panel:light-dark(#f6f7f1,#1b1e17);--ink:light-dark(#1b2016,#e9ecE2);--mut:light-dark(#5f6657,#a3aa98);--line:light-dark(#e3e6da,#2c3127);--koji:light-dark(#4d6a12,#a9c45a);--kojis:light-dark(#dfe9c2,#2e3a18);--band:light-dark(#eef3df,#1a2010);--saf:light-dark(#b86e00,#e7a73a);--exp:light-dark(#1f6b3a,#5fcf8a);--cur:light-dark(#6f8f1f,#b6d15f);--auto:light-dark(#9aa093,#6d7466);--orth:light-dark(#b0782c,#d8a65c);--bad:light-dark(#a3412b,#e58a72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding-block:12px}
+.brand{font:700 18px 'Inter Tight',sans-serif;letter-spacing:-.01em}.brand span{color:var(--koji)}
+.brand small{display:block;font:400 12px Inter,sans-serif;color:var(--mut);letter-spacing:0}
+.search{flex:1 1 260px;display:flex;gap:8px;align-items:center}
+.search input{flex:1;font:16px Inter,sans-serif;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.sbox{position:relative;flex:1}.sbox input{width:100%}
+#res{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;margin:0;padding:6px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.12);max-height:min(70vh,520px);overflow-y:auto}
+#res li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;padding:8px 10px;border-radius:7px;cursor:pointer;align-items:baseline}
+#res li[aria-selected=true],#res li:hover{background:var(--panel)}
+#res b{font:600 15px 'Inter Tight',sans-serif}#res .rid{font:12.5px 'IBM Plex Mono',monospace;color:var(--mut)}
+#res .rd{grid-column:1/-1;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#res .rc{width:8px;height:8px;border-radius:50%;align-self:center}#res .rc.c1{background:var(--exp)}#res .rc.c2{background:var(--cur)}#res .rc.c3{background:var(--saf)}#res .rc.c4{background:var(--bad)}
+#res .rh{display:block;font-size:12.5px;color:var(--mut);padding:4px 10px 6px;cursor:default}
+#res mark{background:var(--kojis);color:inherit;border-radius:2px}
+.rnd{font:500 14px Inter,sans-serif;padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}.rnd:hover{border-color:var(--koji)}a.rnd{text-decoration:none}.kx{background:var(--koji);border-color:var(--koji);color:var(--bg)}.kx:hover{opacity:.9}
+
+.chip{font:500 13px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:34px}
+.chip[aria-pressed=true]{background:var(--koji);border-color:var(--koji);color:var(--bg)}
+.hero{background:var(--band);border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;padding-block:28px 22px}
+h1{font:700 clamp(36px,5vw,52px)/1.05 'Inter Tight',sans-serif;letter-spacing:-.02em;margin:0}
+.id{font:500 14px 'IBM Plex Mono',monospace;color:var(--mut);margin-top:6px;overflow-wrap:anywhere}
+.lead{font-size:18px;line-height:1.45;margin:14px 0 8px;max-width:60ch}
+.why{font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ev{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;white-space:nowrap}
+.ev i{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--auto)}
+.ev.exp i{background:var(--exp)}.ev.calc i{background:var(--koji);border-radius:2px}.ev.leg i{background:transparent;border:1.5px solid var(--saf)}.ev.leg{color:var(--saf)}.ev.cur i{background:var(--cur)}.ev.orth i{background:var(--orth)}
+.glance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;align-self:start}
+.glance a{background:var(--bg);padding:12px 14px;text-decoration:none;color:inherit;display:block}
+.glance a:hover{background:var(--panel)}
+.glance b{display:block;font:700 20px 'Inter Tight',sans-serif;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glance span{font-size:12.5px;color:var(--mut)}
+.protein{grid-column:1/-1}
+.fig{position:relative;height:118px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:12.5px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--band);stroke-width:4px}
+nav.sec{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.sec .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:6px;scrollbar-width:none}
+nav.sec a{font:500 13.5px Inter,sans-serif;color:var(--mut);text-decoration:none;padding:7px 10px;border-radius:6px;white-space:nowrap}
+nav.sec a:hover{color:var(--ink);background:var(--panel)}
+main .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding-block:22px 48px}
+section{border:1px solid var(--line);border-radius:12px;padding:18px 20px 0;scroll-margin-top:60px;height:440px;display:flex;flex-direction:column}
+section .body{flex:1;min-height:0;overflow-y:auto;padding-bottom:16px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent);-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent)}
+section.wide{grid-column:1/-1;height:auto;max-height:440px}
+h2{font:700 20px/1.2 'Inter Tight',sans-serif;letter-spacing:-.01em;margin:0 0 4px}
+.sum{color:var(--mut);margin:0 0 14px;font-size:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:9px 0;border-top:1px solid var(--line);align-items:baseline}
+.row:first-of-type{border-top:0}
+.src{font:500 12px Inter,sans-serif;color:var(--mut);white-space:nowrap;text-align:right}
+.chosen{box-shadow:inset 3px 0 0 var(--saf);padding-left:10px}
+.weak{color:var(--mut);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mut) 50%,transparent)}
+.tag{display:inline-block;font-size:12.5px;padding:3px 9px;border-radius:999px;background:var(--panel);border:1px solid var(--line);margin:0 6px 6px 0}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:13px}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;font-size:14px}.kv dt{color:var(--mut)}.kv dd{margin:0}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--koji)}
+.partners{display:grid;gap:2px}
+.p{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 44px;gap:12px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.p:first-child{border-top:0}.p small{color:var(--mut);display:block;font-size:12px}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:14px 16px;color:var(--mut);font-size:14px}
+.empty b{color:var(--ink);font-weight:600}
+.fig2{position:relative;height:150px;margin-top:4px}.fig2 svg{position:absolute;inset:0;width:100%;height:100%}
+.fig2 svg text{stroke:var(--bg)}
+.conds{margin-top:10px}.c{display:grid;grid-template-columns:minmax(0,1fr) 34% 70px;gap:10px;align-items:center;font-size:13px;padding:4px 0}
+a.ext{color:var(--koji);text-decoration:none;border-bottom:1px solid var(--kojis)}a.ext:hover{border-color:var(--koji)}
+.links{columns:2;column-gap:20px;font-size:14px}.links a{display:block;padding:3px 0;break-inside:avoid}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mut)}
+footer{color:var(--mut);font-size:12.5px;padding-block:0 32px}
+.warn{color:var(--bad);font-size:12.5px}
+section.seqsec{max-height:none;height:auto}section.seqsec .body{mask-image:none;-webkit-mask-image:none;overflow:visible}
+#gfig{height:120px;margin:4px 0 10px}#gfig svg text{stroke:var(--bg)}
+.seqtabs{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.seqtabs button{font:500 13.5px Inter,sans-serif;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--mut);cursor:pointer}
+.seqtabs button[aria-selected=true]{background:var(--koji);border-color:var(--koji);color:var(--bg)}
+.seqbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:4px 0 6px}
+pre.seq{font:13px/1.55 'IBM Plex Mono',monospace;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0;max-height:340px;overflow:auto;white-space:pre}
+pre.seq .n{color:var(--mut);user-select:none;-webkit-user-select:none}
+pre.seq .fl{color:var(--mut)}pre.seq .ut{color:var(--saf)}pre.seq .cd{color:var(--ink);font-weight:500}pre.seq .in{color:var(--mut);opacity:.75}pre.seq .mo{background:var(--kojis);border-radius:2px}pre.seq .hit{background:var(--saf);color:var(--bg);border-radius:2px}pre.seq .ln{display:block}
+tr.go{cursor:pointer}tr.go:hover th,tr.go:hover td,tr.go:focus th,tr.go:focus td{background:var(--panel)}tr.go:focus{outline:none}
+.seqlegend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin:6px 0 4px}.seqlegend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.two2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;margin-top:6px}
+.two2 .scroll{max-height:300px;overflow:auto}
+@media(max-width:860px){.two2{grid-template-columns:minmax(0,1fr)}}
+.cls{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font:600 13px Inter,sans-serif;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg)}
+.cls i{width:9px;height:9px;border-radius:50%}.cls.c1 i{background:var(--exp)}.cls.c2 i{background:var(--cur)}.cls.c3 i{background:var(--saf)}.cls.c4{border-color:var(--bad);color:var(--bad)}.cls.c4 i{background:var(--bad)}.clswhy{font-size:12.5px;color:var(--mut);margin-top:4px}
+.mx{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.mx th,.mx td{padding:8px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.mx thead th{border-top:0;font:600 12.5px Inter,sans-serif;color:var(--mut);padding-top:0}
+.mx thead th small{display:block;font-weight:400;font-size:11.5px}
+.mx tbody th{font-weight:600;white-space:nowrap;width:1%;padding-left:0}
+.mx td .ev{margin-right:5px}.mx td .ev i{vertical-align:1px}
+.mx td small,.mx tbody th small{display:block;color:var(--mut);font-size:12px;margin-top:3px;font-weight:400;white-space:normal}
+.mx2 td{line-height:1.45}
+.na{color:var(--line)}
+.note{color:var(--mut);font-size:12px;margin:10px 0 0;line-height:1.5}
+.scroll{overflow-x:auto}
+
+a.gene{color:inherit;text-decoration:none;border-bottom:1px dotted var(--koji)}a.gene:hover{color:var(--koji)}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;max-width:min(92vw,520px);z-index:20}
+.pw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px;align-items:baseline}.pw:first-child{border-top:0}
+.h3{font:600 13px Inter,sans-serif;color:var(--mut);margin:14px 0 4px}
+.dom{cursor:pointer}.dom:hover{fill:var(--saf)}
+.doms{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 24px;margin-top:6px}
+.dm{display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;font-size:14px}.dm .sw{width:12px;height:12px;border-radius:3px;background:var(--koji);margin-top:5px}
+.dm small{display:block;color:var(--mut);font-size:12.5px}.dsrc{grid-column:1/-1;color:var(--mut);font-size:12.5px;margin:4px 0 0}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}main .wrap{grid-template-columns:minmax(0,1fr)}.links{columns:1}}
+@media(max-width:520px){.p{grid-template-columns:minmax(0,1fr) 44px}.p .bar{display:none}.c{grid-template-columns:minmax(0,1fr) 64px}.c .bar{display:none}section{padding:16px}}
+</style>
+
+<div class="top"><div class="wrap">
+  <div class="brand">K<span>O</span>GA<small>KOji Gene Atlas · <i>A. oryzae</i> RIB40</small></div>
+  <form class="search" id="f" role="search"><div class="sbox"><input id="q" placeholder="Search 12,090 genes: symbol, AO09 or old ID, UniProt, name…" aria-label="Search gene" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="res"><ul id="res" role="listbox" hidden></ul></div></form>
+  <button class="rnd" id="rnd" type="button" title="Open a random gene">Random gene</button>
+  <a class="rnd kx" id="kx" hidden title="Open this gene in KOEXA, the expression atlas">Open in KOEXA →</a>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1 id="sym"></h1><div id="cls"></div>
+    <div class="id" id="ids"></div>
+    <p class="lead" id="lead"></p>
+    <div class="why" id="why"></div>
+  </div>
+  <div class="glance" id="glance"></div>
+  <div class="protein"><div class="fig" id="pfig"><svg></svg></div><div class="doms" id="doms"></div></div>
+</div></header>
+
+<nav class="sec"><div class="wrap">
+  <a href="#s-desc">Description</a><a href="#s-seq">Sequence</a><a href="#s-loc">Localization</a><a href="#s-psim">PSIM</a><a href="#s-go">GO</a><a href="#s-expr">Expression</a><a href="#s-int">Interactions</a><a href="#s-met">Metabolism</a><a href="#s-evo">Evolution</a><a href="#s-eng">Engineering</a><a href="#s-ids">Identifiers</a>
+</div></nav>
+
+<main><div class="wrap">
+  <section class="wide" id="s-desc"><h2>Description</h2><p class="sum" id="desc-sum"></p><div class="body"><div id="desc"></div><p id="fn" style="margin:12px 0 0;max-width:80ch"></p></div></section>
+  <section class="wide seqsec" id="s-seq"><h2>Sequence · RIB40</h2><p class="sum" id="seq-sum">Genomic region with 1 kb upstream and downstream, gene model, mRNA, CDS and protein, in gene orientation (5′→3′).</p><div class="body">
+    <div class="fig" id="gfig"><svg></svg></div>
+    <div class="seqtabs" role="tablist" id="seqtabs"></div>
+    <div class="seqbar"><span id="seqinfo"></span><button type="button" class="rnd" id="seqcopy">Copy FASTA</button></div>
+    <pre class="seq" id="seqtxt" tabindex="0">Loading…</pre>
+    <div class="seqlegend" id="seqleg"></div>
+    <div class="two2"><div><p class="h3">Exons and introns</p><div id="exint"></div></div><div><p class="h3">Possible promoter · motif matches upstream of the transcription start</p><div id="motifs"></div></div></div>
+  </div></section>
+  <section id="s-loc"><h2>Localization</h2><p class="sum" id="loc-sum"></p><div class="body"><div id="loc"></div></div></section>
+  <section id="s-expr"><h2>Expression · KOEXA</h2><p class="sum" id="ex-sum"></p><div class="body"><div class="fig2" id="efig"><svg></svg></div><div class="conds" id="conds"></div></div></section>
+  <section id="s-int"><h2>Interactions · STRING</h2><p class="sum" id="int-sum"></p><div class="body"><div class="partners" id="int"></div></div></section>
+  <section id="s-psim"><h2>Protein features · PSIM</h2><p class="sum" id="psim-sum"></p><div class="body"><div id="psim"></div></div></section>
+  <section id="s-go"><h2>Gene Ontology</h2><p class="sum" id="go-sum"></p><div class="body"><div id="go"></div></div></section>
+  <section id="s-met"><h2>Metabolism</h2><p class="sum" id="met-sum"></p><div class="body"><div id="met"></div></div></section>
+  <section id="s-evo"><h2>Evolution and strains</h2><p class="sum" id="evo-sum"></p><div class="body"><div id="evo"></div></div></section>
+  <section id="s-eng"><h2>Engineering</h2><p class="sum">Genetic interventions and phenotypes, in <i>A. oryzae</i> and in orthologs from other fungi.</p><div class="body"><div class="empty"><b>No interventions indexed in this version.</b> This tab will come from the KOIA literature and patent corpus, not yet integrated. An empty tab does not mean the gene has never been modified.</div></div></section>
+  <section class="wide" id="s-ids"><h2>Identifiers and sources</h2><p class="sum" id="ids-sum"></p><div class="body"><div id="al"></div><div class="links" id="links" style="margin-top:14px"></div></div></section>
+</div></main>
+<div class="toast" id="toast" role="status" hidden></div>
+<footer><div class="wrap"><div class="legend" style="margin-bottom:8px"><span class="ev exp"><i></i>experimental</span><span class="ev cur"><i></i>curated / reviewed</span><span class="ev"><i></i>automatic</span><span class="ev orth"><i></i>transferred from ortholog</span></div>
+KOGA v0.1 · all 12,090 protein-coding genes of <i>A. oryzae</i> RIB40 (FungiDB v71), with UniProt 2026_04, Pfam 39.0, STRING v12.5, KEGG, MycoCosm Aspor1, GO and KOEXA. Prototype: data and layout may change.</div></footer>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+(async () => {
+const inl = document.getElementById('data').textContent.trim();
+const cfg = k => { const v = document.documentElement.dataset[k] || ''; return v.startsWith('__') ? '' : v; };
+const BASE = cfg('base'), KOEXA = cfg('koexa');  // KOEXA: URL of the KOEXA app; empty = no link
+let IDX, BUNDLE = null;
+try {
+  if (inl && inl[0] === '{') { BUNDLE = JSON.parse(inl); IDX = BUNDLE.index; }
+  else IDX = await (await fetch(BASE + 'index.json')).json();
+} catch (err) { document.getElementById('lead').textContent = 'Could not load the gene index.'; return; }
+const GENES = IDX.genes, BYID = new Map(GENES.map(r => [r[0], r])), SHARDS = new Map();
+const SEQ = new Map();
+const loadSeq = async id => { const r = BYID.get(id); if (!r) return null; const s = r[5];
+  if (!SEQ.has(s)) SEQ.set(s, BUNDLE ? Promise.resolve(BUNDLE.seqs && BUNDLE.seqs[s]) : fetch(`${BASE}s/${String(s).padStart(3, '0')}.json`).then(x => { if (!x.ok) throw new Error(x.status); return x.json(); }));
+  try { const d = await SEQ.get(s); return d ? Object.assign({motifInfo: d.motifs, flank: d.flank}, d.genes[id]) : null; } catch (err) { SEQ.delete(s); throw err; } };
+const loadGene = async id => { const r = BYID.get(id); if (!r) return null; const s = r[5];
+  if (!SHARDS.has(s)) SHARDS.set(s, BUNDLE ? Promise.resolve(BUNDLE.shards[s]) : fetch(`${BASE}g/${String(s).padStart(3, '0')}.json`).then(x => { if (!x.ok) throw new Error(x.status); return x.json(); }));
+  try { return (await SHARDS.get(s))[id]; } catch (err) { SHARDS.delete(s); throw err; } };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KL = {exp:'experimental', cur:'curated / reviewed', auto:'automatic', orth:'transferred from ortholog', calc:'calculated from sequence', leg:'predicted · PSIM snapshot'};
+const ev = k => `<span class="ev ${k}"><i></i>${KL[k]}</span>`;
+const fmt = n => n == null ? '—' : Number(n).toLocaleString('en-US', {maximumFractionDigits: 1});
+const head = t => t.split(' (')[0].replace(/\.$/, '');
+let cur = null;
+
+const toast = m => { const el = $('toast'); el.textContent = m; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3500); };
+const go = async id => { if (!BYID.has(id)) { toast(`${id} is not a protein-coding gene in the KOGA reference (FungiDB v71).`); return; }
+  let g; try { g = await loadGene(id); } catch (err) { toast('Could not load this gene. Check the connection and try again.'); return; }
+  render(g); scrollTo({top: 0}); try { history.replaceState(null, '', '#' + id); } catch (err) {} };
+const gl = (id, label) => `<a class="gene" href="#${esc(id)}" data-gene="${esc(id)}">${label ?? esc(id)}</a>`;
+document.addEventListener('click', e => { const a = e.target.closest('a.gene'); if (a) { e.preventDefault(); go(a.dataset.gene); } });
+// ---- busca: símbolo, AO09, IDs antigos, UniProt, nomes e palavras da descrição
+const LC = GENES.map(r => [r[0].toLowerCase(), r[1].toLowerCase(), (r[2] + ' ' + (r[6] || '').split(';').map(x => x.split(' ').slice(1).join(' ')).join(' ')).toLowerCase().trim(), r[3].toLowerCase()]);
+const CLS = ['', 'Experimentally characterized', 'Function predicted', 'Domain only', 'Protein of unknown function'];
+const hl = (s, q) => { const i = s.toLowerCase().indexOf(q); return i < 0 || !q ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + q.length)) + '</mark>' + esc(s.slice(i + q.length)); };
+function search(q) {
+  q = q.trim().toLowerCase(); if (!q) return [];
+  const words = q.split(/\s+/), out = [];
+  for (let i = 0; i < GENES.length; i++) {
+    const [id, sym, terms, desc] = LC[i]; let s = 9;
+    const toks = terms ? terms.split(' ') : [];
+    if (id === q || sym === q || toks.includes(q)) s = 0;
+    else if (id.startsWith(q) || sym.startsWith(q) || toks.some(x => x.startsWith(q))) s = 1;
+    else if (sym.includes(q) || terms.includes(q) || id.includes(q)) s = 2;
+    else if (words.every(w => desc.includes(w))) s = 3;
+    if (s < 9) out.push([s, GENES[i][4] || 5, sym.length, i]);
+  }
+  out.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+  return out.map(x => GENES[x[3]]);
+}
+let hits = [], sel = -1;
+const showRes = () => {
+  const q = $('q').value.trim(), res = $('res');
+  hits = search(q); sel = hits.length ? 0 : -1;
+  if (!q) { res.hidden = true; $('q').setAttribute('aria-expanded', 'false'); return; }
+  const top = hits.slice(0, 12), ql = q.toLowerCase();
+  res.innerHTML = `<li class="rh" role="presentation">${hits.length ? `${hits.length.toLocaleString('en-US')} match${hits.length > 1 ? 'es' : ''}${hits.length > 12 ? ' · showing 12' : ''}` : `No gene matches “${esc(q)}”`}</li>`
+    + top.map((r, i) => { const alt = r[2].split(' ').find(x => x.toLowerCase().includes(ql) && ql.length > 1);
+      return `<li role="option" data-id="${r[0]}" aria-selected="${i === sel}"><b>${hl(r[1], ql)}</b><span class="rid">${hl(r[0], ql)}${alt && !r[1].toLowerCase().includes(ql) && !r[0].toLowerCase().includes(ql) ? ' · ' + hl(alt, ql) : ''}</span><span class="rc c${r[4]}" title="${CLS[r[4]] || ''}"></span><span class="rd">${hl(r[3], ql)}</span></li>`; }).join('');
+  res.hidden = false; $('q').setAttribute('aria-expanded', 'true'); };
+const pick = id => { $('res').hidden = true; $('q').value = ''; $('q').blur(); go(id); };
+$('q').addEventListener('input', showRes);
+$('q').addEventListener('focus', () => { if ($('q').value.trim()) showRes(); });
+$('q').addEventListener('keydown', e => {
+  const items = [...$('res').querySelectorAll('li[role=option]')];
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!items.length) return;
+    sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+    items.forEach((li, i) => li.setAttribute('aria-selected', i === sel)); items[sel].scrollIntoView({block: 'nearest'}); }
+  else if (e.key === 'Escape') { $('res').hidden = true; } });
+$('res').addEventListener('mousedown', e => { const li = e.target.closest('li[role=option]'); if (li) { e.preventDefault(); pick(li.dataset.id); } });
+document.addEventListener('click', e => { if (!e.target.closest('.sbox')) $('res').hidden = true; });
+$('f').onsubmit = e => { e.preventDefault(); const items = [...$('res').querySelectorAll('li[role=option]')];
+  if (items[sel]) pick(items[sel].dataset.id); else if (hits[0]) pick(hits[0][0]); };
+$('rnd').onclick = () => go(GENES[Math.floor(Math.random() * GENES.length)][0]);
+
+
+function protein(g) {
+  const s = $('pfig').querySelector('svg'), W = s.clientWidth, H = s.clientHeight, L = g.len, m = 8;
+  const x = p => m + (p / L) * (W - 2 * m), y = 46;
+  let h = `<rect x="${m}" y="${y - 3}" width="${W - 2 * m}" height="6" rx="3" fill="var(--line)"/>`;
+  if (g.sp) h += `<rect x="${x(g.sp[0] - 1)}" y="${y - 11}" width="${Math.max(4, x(g.sp[1]) - x(g.sp[0] - 1))}" height="22" rx="3" fill="var(--saf)"/><text x="${x(g.sp[0] - 1)}" y="${y - 18}">signal peptide 1–${g.sp[1]}</text>`;
+  let below = 0;
+  g.dom.forEach(d => { const w = x(d.end) - x(d.start), lab = d.name, fits = w > lab.length * 7 + 10;
+    h += `<a href="https://www.ebi.ac.uk/interpro/entry/pfam/${esc(d.id)}/" target="_blank" rel="noopener"><title>${esc(d.id)} ${esc(d.name)}: ${esc(d.ipr_name || '')} (residues ${d.start}–${d.end}). Click to open in InterPro/Pfam.</title><rect class="dom" x="${x(d.start)}" y="${y - 13}" width="${w}" height="26" rx="5" fill="var(--koji)"/></a>`;
+    if (fits) h += `<text x="${x(d.start) + 8}" y="${y + 4}" style="fill:var(--bg);stroke:none;font-weight:600">${esc(lab)}</text>`;
+    else { below++; const lx = Math.min(x(d.start), W - m - lab.length * 6.6); h += `<text x="${Math.max(m, lx)}" y="${y + 16 + below * 15}">${esc(lab)}</text>`; } });
+  const yy = y + 30 + below * 15 + (below ? 6 : 0), need = yy + 16;
+  if (Math.abs(H - need) > 1) { $('pfig').style.height = need + 'px'; return; }
+  (g.ptm || []).filter(f => f.attr === 'disulfide_bond').forEach(f => { const [a, b] = f.value.split('-').map(Number); if (!b) return;
+    const xa = x(a), xb = x(b), hgt = Math.min(22, 6 + (xb - xa) / 6);
+    h += `<path d="M${xa} ${y - 14} C ${xa} ${y - 14 - hgt}, ${xb} ${y - 14 - hgt}, ${xb} ${y - 14}" fill="none" stroke="var(--saf)" stroke-width="1.5"><title>Disulfide bond Cys${a}–Cys${b} (UniProt)</title></path>`; });
+  const gsites = new Set((g.ptm || []).filter(f => f.attr === 'glycosylation_site').map(f => +f.value));
+  ((g.psim && g.psim.n_glyc_sequon_positions) || '').toString().split(',').filter(Boolean).forEach(v => { const p = +v, X = x(p);
+    h += gsites.has(p) ? `<circle cx="${X}" cy="${y + 17}" r="3.5" fill="var(--exp)"><title>N-glycosylation at Asn${p} (UniProt)</title></circle>`
+                       : `<line x1="${X}" x2="${X}" y1="${y + 14}" y2="${y + 19}" stroke="var(--mut)" stroke-width="1.2"><title>N-X-S/T sequon at ${p} (motif only)</title></line>`; });
+  const step = L > 600 ? 200 : 100;
+  for (let p = 0; p <= L - step * .4; p += step) h += `<text x="${x(p)}" y="${H - 6}" text-anchor="${p ? 'middle' : 'start'}" style="fill:var(--mut)">${p}</text>`;
+  h += `<text x="${W - m}" y="${H - 6}" text-anchor="end" style="fill:var(--mut)">${L} aa</text>`;
+  s.innerHTML = h;
+}
+
+function strip(g) {
+  const s = $('efig').querySelector('svg'), e = g.expr; if (!e) { s.innerHTML = ''; return; }
+  const W = s.clientWidth, H = s.clientHeight, ml = 8, mr = 8, top = 22, bot = 24, lg = v => Math.log10(v + 1);
+  const mx = Math.max(4, Math.ceil(lg(Math.max(...e.all)))), x = v => ml + lg(v) / mx * (W - ml - mr);
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  let h = ''; for (let p = 0; p <= mx; p++) { const v = 10 ** p - 1, X = ml + p / mx * (W - ml - mr);
+    if (W < 420 && p % 2) continue;
+    h += `<line x1="${X}" x2="${X}" y1="${top}" y2="${H - bot}" stroke="var(--line)"/><text x="${X}" y="${H - 6}" text-anchor="${p === mx ? 'end' : p === 0 ? 'start' : 'middle'}" style="fill:var(--mut)">${p === 0 ? 0 : (10 ** p).toLocaleString('en-US')}</text>`; }
+  e.all.forEach(v => { h += `<circle cx="${x(v)}" cy="${top + 8 + rnd() * (H - top - bot - 16)}" r="3" fill="var(--koji)" fill-opacity=".45"/>`; });
+  const xm = x(e.med); h += `<line x1="${xm}" x2="${xm}" y1="${top - 4}" y2="${H - bot}" stroke="var(--saf)" stroke-width="2"/><text x="${xm}" y="${top - 8}" text-anchor="${xm > W * .7 ? 'end' : 'middle'}" style="fill:var(--saf);font-weight:600">median ${fmt(e.med)} TPM</text>`;
+  s.innerHTML = h;
+}
+
+const goTag = x => `<span class="tag" title="${esc(x.ev.join(' | '))}"><a class="ext" href="https://amigo.geneontology.org/amigo/term/${esc(x.id)}" target="_blank" rel="noopener">${esc(x.name)}</a> ${ev(x.k).replace(/>[^<]*<\/span>$/, '>' + esc([...new Set(x.ev.map(e => e.split(' · ')[0]))].join(', ')) + '</span>')}</span>`;
+function psimRows(g) {
+  const s = g.psim || {}, ptm = a => g.ptm.filter(x => x.attr === a);
+  const kx = e => /ECO:0000269|ECO:0007744/.test(e || '') ? 'exp' : 'cur';
+  const dash = '<span class="na">—</span>';
+  const C = (v, k) => v == null || v === '' ? dash : (k ? `<span class="ev ${k}" title="${KL[k]}"><i></i></span>` : '') + `<span>${v}</span>`;
+  const gl = ptm('glycosylation_site'), nG = gl.filter(x => /N-linked/.test(x.note)), oG = gl.filter(x => /O-linked/.test(x.note));
+  const ds = ptm('disulfide_bond'), gpi = ptm('lipidation').filter(x => /GPI/.test(x.note)), ch = ptm('mature_chain'), pp = ptm('propeptide');
+  const rng = v => esc(String(v).replace('-', '–'));
+  const loc = (g.loc[0] ? g.loc[0].t.replace(/Note=.*/, '').replace(/\.\s*$/, '') : '');
+  const rows = [
+    ['Length · mass', C(s.length_aa != null ? `${s.length_aa} aa · ${fmt(s.mw_kda)} kDa` : ''), dash, dash],
+    ['pI · GRAVY', C(s.pi != null ? `${fmt(s.pi)} · ${s.gravy}` : ''), dash, dash],
+    ['Signal peptide', dash, C(s.signal_peptide_uniprot ? rng(s.signal_peptide_uniprot.replace('..', '-')) : ''), dash],
+    ['Secretory route', dash, dash, C(s.secretory_route_snapshot == null ? '' : (s.secretory_route_snapshot ? 'yes' : 'no'))],
+    ['Localization', dash, C(esc(loc), loc ? 'cur' : ''), C(esc(s.location_snapshot || ''))],
+    ['TM helices', dash, C(s.tm_helices_uniprot || ''), dash],
+    ['N-glycosylation', C(s.n_glyc_sequons ? `${s.n_glyc_sequons} sequon${s.n_glyc_sequons > 1 ? 's' : ''}` : '0'), C(nG.map(x => 'N' + esc(x.value)).join(', '), nG.length ? kx(nG[0].ev) : ''), C(s.n_glyc_pred_snapshot)],
+    ['O-glycosylation', dash, C(oG.map(x => esc(x.value)).join(', '), oG.length ? kx(oG[0].ev) : ''), C(s.o_glyc_pred_snapshot != null ? `${s.o_glyc_pred_snapshot} <span class="warn" title="NetOGlyc was trained on human/mammalian glycoproteins">†</span>` : '')],
+    ['Disulfide bonds', C(s.cys != null ? `${s.cys} Cys` : ''), C(ds.map(x => rng(x.value)).join(', '), ds.length ? kx(ds[0].ev) : ''), C(s.disulfide_pred_snapshot)],
+    ['GPI anchor', dash, C(gpi.length ? 'yes' : '', gpi.length ? kx(gpi[0].ev) : ''), C(s.gpi_pred_snapshot == null ? '' : (s.gpi_pred_snapshot ? 'yes' : 'no'))],
+    ['Mature chain', dash, C(ch.length ? rng(ch[0].value) + (pp.length ? ` · propeptide ${rng(pp[0].value)}` : '') : '', ch.length ? kx(ch[0].ev) : ''), dash],
+  ];
+  return `<div class="scroll"><table class="mx"><thead><tr><th>Feature</th><th>KOGA<small>calculated</small></th><th>UniProt<small>annotated</small></th><th>PSIM snapshot<small>predicted</small></th></tr></thead><tbody>`
+    + rows.map(([f, ...c]) => `<tr><th scope="row">${f}</th>${c.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')
+    + `</tbody></table></div><p class="note"><span class="ev exp"><i></i>experimental</span> in UniProt. Snapshot tools: SignalP 6.0, NetNGlyc 1.0, NetOGlyc 4.0, NetGPI 1.1, DeepLoc 2.1. <span class="warn">†</span> glycosylation predictors trained on human/mammalian proteins. Sequons are motifs, not confirmed sites.</p>`;
+}
+function metTable(g) {
+  const dash = '<span class="na">—</span>';
+  const lk = (u, t) => `<a class="ext" href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  const rows = [];
+  if (g.ecs.length) rows.push(['Enzyme', g.ecs.map(e => lk(`https://enzyme.expasy.org/EC/${esc(e.ec)}`, 'EC ' + esc(e.ec)) + ` <small>${esc(e.src.join(', '))}</small>`).join('<br>')]);
+  g.cat.forEach(r => {
+    const rh = r.rhea.length ? r.rhea.map(x => lk(`https://www.rhea-db.org/rhea/${esc(x.split(':')[1])}`, esc(x))).join(', ')
+      : (r.ec ? `no Rhea ID linked · ${lk(`https://www.rhea-db.org/rhea?query=ec:${esc(r.ec)}`, 'find reactions for EC ' + esc(r.ec))}` : '');
+    rows.push(['Reaction', `<span class="ev ${r.k}" title="${KL[r.k]}"><i></i></span> ${esc(r.text)}<small>${rh}</small>`]);
+  });
+  if (!g.cat.length && g.rhea.length) rows.push(['Reaction', g.rhea.map(x => lk(`https://www.rhea-db.org/rhea/${esc(x.split(':')[1])}`, esc(x))).join(', ')]);
+  if (g.cof.length) rows.push(['Cofactor', g.cof.map(c => `<span class="ev ${c.k}" title="${KL[c.k]}"><i></i></span> ${lk(`https://www.ebi.ac.uk/chebi/searchId.do?chebiId=${esc(c.chebi)}`, esc(c.name))}`).join(', ')]);
+  if (g.ko.length) rows.push(['KEGG Orthology', g.ko.map(k => lk(`https://www.kegg.jp/entry/${esc(k)}`, esc(k))).join(', ')]);
+  if (g.cazy.length) rows.push(['CAZy family', g.cazy.map(c => lk(`http://www.cazy.org/${esc(c)}.html`, esc(c))).join(', ')]);
+  if (!rows.length) return '';
+  return `<div class="scroll"><table class="mx mx2"><tbody>${rows.map(([f, v]) => `<tr><th scope="row">${f}</th><td>${v}</td></tr>`).join('')}</tbody></table></div>`;
+}
+// ---------------- Sequence
+const RC = {A:'T',C:'G',G:'C',T:'A',N:'N'};
+const MCOL = {'TATA box':'#7a5af8','CCAAT box':'#2b8a99','CreA':'#c0392b','AmyR':'#1f6b3a','XlnR':'#b0782c','AreA':'#4d6a12','PacC':'#8e44ad','HacA (UPRE)':'#d35400'};
+let SQ = null, seqTab = 'genomic';
+function seqParts(q) {  // segmentos [início, fim, classe] da região orientada
+  const P = [], R = q.region.length, ex = q.exons, cds = q.cds;
+  const inCds = i => cds.some(([a, b]) => i >= a && i < b);
+  let pos = 0; const push = (a, b, c) => { if (b > a) P.push([a, b, c]); };
+  push(0, ex.length ? ex[0].a : q.up, 'fl');
+  ex.forEach((e, k) => {
+    // dentro do éxon: CDS x UTR
+    let i = e.a; while (i < e.b) { const c = inCds(i) ? 'cd' : 'ut'; let j = i; while (j < e.b && (inCds(j) ? 'cd' : 'ut') === c) j++; push(i, j, c); i = j; }
+    if (k < ex.length - 1) push(e.b, ex[k + 1].a, 'in');
+  });
+  push(ex.length ? ex[ex.length - 1].b : R - q.down, R, 'fl');
+  return P;
+}
+function seqText(q, tab) {
+  const reg = q.region;
+  if (tab === 'genomic') return reg;
+  if (tab === 'mrna') return q.exons.map(e => reg.slice(e.a, e.b)).join('');
+  if (tab === 'cds') return q.cds.map(([a, b]) => reg.slice(a, b)).join('');
+  return q.protein;
+}
+function seqHTML(q, tab, mark) {
+  const W = 60, s = seqText(q, tab), out = [];
+  let cls = null;
+  if (tab === 'genomic') { cls = new Array(s.length); seqParts(q).forEach(([a, b, c]) => { for (let i = a; i < b; i++) cls[i] = c; });
+    q.motifs.forEach(([n, rel, st, m]) => { const at = q.tss + rel; for (let i = at; i < at + m.length; i++) if (cls[i]) cls[i] += ' mo'; });
+    if (mark) for (let i = mark[0]; i < mark[1]; i++) if (cls[i]) cls[i] += ' hit'; }
+  const pad = String(s.length).length;
+  for (let i = 0; i < s.length; i += W) {
+    let line = '';
+    if (cls) { let j = i; while (j < Math.min(i + W, s.length)) { const c = cls[j]; let k = j; while (k < Math.min(i + W, s.length) && cls[k] === c) k++;
+        const chunk = s.slice(j, k); line += `<span class="${c}">${c.startsWith('fl') || c.startsWith('in') ? chunk.toLowerCase() : chunk}</span>`; j = k; } }
+    else line = s.slice(i, i + W);
+    out.push(`<span class="ln"><span class="n">${String(i + 1).padStart(pad, ' ')}  </span>${line}</span>`);
+  }
+  return out.join('');
+}
+function geneModel(q) {
+  const s = $('gfig').querySelector('svg'), W = s.clientWidth, R = q.region.length, m = 10, x = p => m + p / R * (W - 2 * m), y = 52;
+  let h = `<line x1="${m}" x2="${W - m}" y1="${y}" y2="${y}" stroke="var(--mut)" stroke-width="1"/>`;
+  // seta de orientação: sempre 5'→3' do gene; texto diz como isso se relaciona com o cromossomo
+  h += `<path d="M${W - m - 8} ${y - 4} L${W - m} ${y} L${W - m - 8} ${y + 4}" fill="none" stroke="var(--mut)"/>`;
+  h += `<text x="${m}" y="16" style="fill:var(--mut)">5′ · ${q.up.toLocaleString('en-US')} bp upstream (possible promoter)</text><text x="${W - m}" y="16" text-anchor="end" style="fill:var(--mut)">${q.down.toLocaleString('en-US')} bp downstream · 3′</text>`;
+  q.exons.forEach((e, k) => { if (k < q.exons.length - 1) { const a = x(e.b), b = x(q.exons[k + 1].a), mid = (a + b) / 2;
+      h += `<polyline points="${a},${y} ${mid},${y - 9} ${b},${y}" fill="none" stroke="var(--mut)"><title>Intron ${k + 1}: ${q.exons[k + 1].a - e.b} bp</title></polyline>`; } });
+  seqParts(q).filter(p => p[2] === 'ut' || p[2] === 'cd').forEach(([a, b, c]) => {
+    const th = c === 'cd' ? 18 : 10; h += `<rect x="${x(a)}" y="${y - th / 2}" width="${Math.max(1.5, x(b) - x(a))}" height="${th}" rx="2" fill="${c === 'cd' ? 'var(--koji)' : 'var(--saf)'}"><title>${c === 'cd' ? 'CDS' : 'UTR'} ${a + 1}–${b}</title></rect>`; });
+  q.motifs.forEach(([n, rel, st, mm]) => { const X = x(q.tss + rel); h += `<line x1="${X}" x2="${X}" y1="${y + 14}" y2="${y + 24}" stroke="${MCOL[n] || 'var(--mut)'}" stroke-width="2"><title>${esc(n)} ${rel} (${st}) ${esc(mm)}</title></line>`; });
+  h += `<text x="${x(q.tss)}" y="${y + 40}" text-anchor="middle" style="fill:var(--mut)">TSS</text>`;
+  if (q.atg !== q.tss) h += `<text x="${x(q.atg)}" y="${y - 18}" text-anchor="middle" style="fill:var(--mut)">ATG</text>`;
+  const strandTxt = q.strand === '+' ? 'forward strand (+): gene runs with chromosome coordinates' : 'reverse strand (−): shown reverse-complemented; chromosome coordinates decrease left → right';
+  h += `<text x="${m}" y="${y + 58}" style="fill:var(--mut)">${q.seqid}:${q.rstart.toLocaleString('en-US')}–${q.rend.toLocaleString('en-US')} · ${strandTxt}</text>`;
+  s.innerHTML = h;
+}
+function goToRegion(a, b, label) {
+  if (!SQ) return;
+  seqTab = 'genomic'; showSeqTab([a, b]);
+  const pre = $('seqtxt'), hits = pre.querySelectorAll('.hit');
+  if (!hits.length) return;
+  const first = hits[0], last = hits[hits.length - 1];
+  pre.scrollTop = first.offsetTop - pre.offsetTop - pre.clientHeight / 3;
+  $('s-seq').scrollIntoView({block: 'nearest'});
+  try { const r = document.createRange(); r.setStartBefore(first); r.setEndAfter(last); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (err) {}
+  $('seqinfo').textContent = `${label} · positions ${(a + 1).toLocaleString('en-US')}–${b.toLocaleString('en-US')} of the region · ${(b - a).toLocaleString('en-US')} bp selected (Ctrl+C to copy)`;
+}
+function showSeqTab(mark) {
+  if (!SQ) return;
+  const q = SQ, s = seqText(q, seqTab), unit = seqTab === 'protein' ? 'aa' : 'bp';
+  document.querySelectorAll('#seqtabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === seqTab));
+  $('seqtxt').innerHTML = seqHTML(q, seqTab, mark);
+  const notes = {genomic: `${q.up.toLocaleString('en-US')} bp upstream + gene + ${q.down.toLocaleString('en-US')} bp downstream`,
+    mrna: q.utr_annotated ? 'exons joined, with annotated UTRs' : 'exons joined · no UTR annotated in FungiDB v71 (mRNA = CDS)',
+    cds: 'ATG to stop codon', protein: 'FungiDB v71 protein' + (cur && /^AO0900020/.test(cur.id) ? ' · mitochondrial gene (mold mitochondrial genetic code)' : '')};
+  if (!mark) $('seqinfo').textContent = `${s.length.toLocaleString('en-US')} ${unit} · ${notes[seqTab]}`;
+  $('seqleg').innerHTML = seqTab === 'genomic' ? '<span><i style="background:var(--mut)"></i>flank (lowercase)</span><span><i style="background:var(--saf)"></i>UTR</span><span><i style="background:var(--ink)"></i>CDS exon (uppercase)</span><span><i style="background:var(--line)"></i>intron (lowercase)</span><span><i style="background:var(--kojis)"></i>promoter motif match</span>' : '';
+}
+async function renderSeq(g) {
+  SQ = null; $('seqtxt').textContent = 'Loading sequences…'; $('gfig').querySelector('svg').innerHTML = ''; $('exint').innerHTML = ''; $('motifs').innerHTML = '';
+  let q; try { q = await loadSeq(g.id); } catch (err) { $('seqtxt').textContent = 'Could not load the sequences. Check the connection and try again.'; return; }
+  if (!cur || cur.id !== g.id) return;
+  if (!q) { $('seqtxt').textContent = 'No genomic model for this gene.'; return; }
+  SQ = q;
+  $('seqtabs').innerHTML = [['genomic', 'Genomic ±1 kb'], ['mrna', 'mRNA'], ['cds', 'CDS'], ['protein', 'Protein']].map(([k, l]) => `<button type="button" role="tab" data-t="${k}">${l}</button>`).join('');
+  const nI = q.introns.length;
+  $('seq-sum').textContent = `${q.seqid}:${q.gstart.toLocaleString('en-US')}–${q.gend.toLocaleString('en-US')} · ${q.strand === '+' ? 'forward (+)' : 'reverse (−)'} strand · ${q.exons.length} exon${q.exons.length > 1 ? 's' : ''}, ${nI} intron${nI !== 1 ? 's' : ''} · all sequences 5′→3′ in gene orientation.`;
+  geneModel(q); showSeqTab();
+  const rows = []; q.exons.forEach((e, k) => { rows.push(['Exon ' + (k + 1), e.a - q.atg, e.b - q.atg, e.gs, e.ge, e.b - e.a, e.a, e.b]);
+    if (k < q.exons.length - 1) { const a = e.b, b = q.exons[k + 1].a, gs = q.strand === '+' ? e.ge + 1 : q.exons[k + 1].ge + 1, ge = q.strand === '+' ? q.exons[k + 1].gs - 1 : e.gs - 1;
+      rows.push(['Intron ' + (k + 1), a - q.atg, b - q.atg, gs, ge, b - a, a, b]); } });
+  const n = v => v.toLocaleString('en-US');
+  $('exint').innerHTML = `<div class="scroll"><table class="mx"><thead><tr><th>Feature</th><th>From ATG<small>gene orientation</small></th><th>${esc(q.seqid)}<small>chromosome</small></th><th>Length</th></tr></thead><tbody>${rows.map(r => `<tr class="go" tabindex="0" data-a="${r[6]}" data-b="${r[7]}" data-l="${r[0]}" title="Show in the sequence"><th scope="row">${r[0]}</th><td>${r[1] >= 0 ? '+' : ''}${n(r[1] + (r[1] >= 0 ? 1 : 0))} … ${r[2] >= 0 ? '+' : ''}${n(r[2])}</td><td>${n(r[3])}–${n(r[4])}</td><td>${n(r[5])} bp</td></tr>`).join('')}</tbody></table></div>`;
+  const info = Object.fromEntries(q.motifInfo.map(([nm, c, r]) => [nm, [c, r]]));
+  $('motifs').innerHTML = q.motifs.length ? `<div class="scroll"><table class="mx"><thead><tr><th>Motif</th><th>Position<small>from TSS</small></th><th>Strand</th><th>Match</th></tr></thead><tbody>${q.motifs.slice().sort((a, b) => b[1] - a[1]).map(([nm, rel, st, m]) => `<tr class="go" tabindex="0" data-a="${q.tss + rel}" data-b="${q.tss + rel + m.length}" data-l="${esc(nm)} at ${rel}" title="Show in the sequence"><th scope="row"><span class="ev" style="margin-right:6px"><i style="background:${MCOL[nm] || 'var(--mut)'}"></i></span>${esc(nm)}<small>${esc(info[nm] ? info[nm][1] : '')} · ${esc(info[nm] ? info[nm][0] : '')}</small></th><td>${rel}</td><td>${st}</td><td class="mono">${esc(m)}</td></tr>`).join('')}</tbody></table></div><p class="note">Consensus matches only, on both strands, up to 1 kb before the ${q.utr_annotated ? 'annotated transcription start' : 'start codon (no UTR annotated, so the TSS is unknown)'}. Short motifs occur by chance; a match is a lead, not a binding site.</p>` : '<div class="empty">No motif matches in the upstream region.</div>';
+}
+const goRow = e => { const tr = e.target.closest('tr.go'); if (tr) goToRegion(+tr.dataset.a, +tr.dataset.b, tr.dataset.l); };
+$('exint').addEventListener('click', goRow); $('motifs').addEventListener('click', goRow);
+['exint', 'motifs'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') goRow(e); }));
+$('seqtabs').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (b) { seqTab = b.dataset.t; showSeqTab(); } });
+$('seqcopy').onclick = async () => { if (!SQ || !cur) return; const s = seqText(SQ, seqTab);
+  const lab = {genomic: `genomic region ±1 kb ${SQ.seqid}:${SQ.rstart}-${SQ.rend}(${SQ.strand})`, mrna: 'mRNA', cds: 'CDS', protein: 'protein'}[seqTab];
+  const fa = `>${cur.id} ${cur.sym !== cur.id ? cur.sym + ' ' : ''}${lab} | A. oryzae RIB40 FungiDB v71\n` + s.match(/.{1,60}/g).join('\n') + '\n';
+  try { await navigator.clipboard.writeText(fa); toast(`Copied ${s.length.toLocaleString('en-US')} ${seqTab === 'protein' ? 'aa' : 'bp'} as FASTA.`); }
+  catch (err) { const r = document.createRange(); r.selectNodeContents($('seqtxt')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Clipboard blocked: the sequence is selected, press Ctrl+C.'); } };
+const ro3 = new ResizeObserver(() => SQ && geneModel(SQ)); ro3.observe($('gfig'));
+function render(g) {
+  cur = g;
+  const kxu = KOEXA ? `${KOEXA}#gene=${encodeURIComponent(g.id)}` : '';
+  $('kx').hidden = !kxu; if (kxu) $('kx').href = kxu;
+  const up = (g.aliases.find(a => a.ns === 'UniProt') || {v: []}).v;
+  $('sym').textContent = g.sym;
+  $('ids').textContent = `${g.syms.length > 1 ? 'also ' + g.syms.slice(1).join(', ') + ' · ' : ''}${g.id} · ${up.map(u => u.a).join(', ') || 'no UniProt'} · ${g.locus.seqid.replace('_A_oryzae_RIB40', '')}:${g.locus.start.toLocaleString('en-US')}–${g.locus.end.toLocaleString('en-US')} (${g.locus.strand})`;
+  const st = g.status || {}, rank = {'Experimentally characterized': 1, 'Function predicted': 2, 'Domain only': 3, 'Protein of unknown function': 4}[st.cls] || 0;
+  const why = {1: 'at least one experimental evidence of function', 2: 'informative name, EC or KO from a source, no experiment', 3: 'only protein domains; no function assigned', 4: 'no informative description, domain, EC, KO or experimental evidence in any indexed source'}[rank] || '';
+  $('cls').innerHTML = st.cls ? `<span class="cls c${rank}" title="KOGA annotation class (rules v${esc(st.rules)}): ${esc(why)}"><i></i>${esc(st.cls)}</span><div class="clswhy">${esc(why)} · rules v${esc(st.rules)}</div>` : '';
+  $('lead').textContent = rank === 4 ? 'Protein of unknown function' : (g.best ? head(g.best.t) : 'No informative description in the indexed sources.');
+  $('why').innerHTML = g.best ? `Description shown: ${esc(g.best.src)} ${ev(g.best.k)} <span>· ${g.descs.length} descriptions from ${new Set(g.descs.map(d => d.src)).size} sources below</span>` : '';
+  const loc = g.sp ? 'secreted' : (g.loc[0] ? head(g.loc[0].t).split('.')[0] : (g.comp[0] || '—'));
+  const amb = g.aliases.some(a => a.v.some(x => x.amb));
+  $('glance').innerHTML = [
+    [`${g.len} aa`, `${g.mass ? fmt(g.mass / 1000) + ' kDa · ' : ''}protein`, '#s-desc'],
+    [loc, 'localization', '#s-loc'],
+    [g.expr ? g.expr.cls : 'no data', g.expr ? `KOEXA · rank ${g.expr.rank.toLocaleString('en-US')} of 12,078` : 'KOEXA', '#s-expr'],
+    [g.pdb.length ? `${g.pdb.length} PDB` : (g.afm ? 'AlphaFold model' : '—'), g.pdb.length ? 'experimental structures' : (g.afm ? 'predicted structure · link below' : 'no structure linked'), '#s-ids'],
+    [`${g.nint[0]}`, `partners ≥ 700 · ${g.nint[1]} with direct data`, '#s-int'],
+    [g.ec.length ? `EC ${g.ec[0][0]}` : (g.ko[0] || '—'), g.ec.length ? 'enzyme' : (g.ko[0] ? 'KEGG Orthology' : 'no EC/KO'), '#s-met'],
+  ].map(([b, s, h]) => `<a href="${h}"><b title="${esc(b)}">${esc(b)}</b><span>${esc(s)}</span></a>`).join('');
+
+  $('desc-sum').textContent = g.best && g.best.k === 'cur' ? 'A reviewed description exists; the other sources are listed for comparison.' : 'No reviewed source; the description shown is the most specific automatic one.';
+  $('desc').innerHTML = g.descs.filter(d => d.attr !== 'function').map(d => `<div class="row ${g.best && d.t === g.best.t ? 'chosen' : ''}"><div class="${d.weak ? 'weak' : ''}">${esc(d.t)}${d.weak ? ' <span class="warn">not informative</span>' : ''}</div><div class="src">${esc(d.src)} · ${ev(d.k)}</div></div>`).join('');
+  $('fn').innerHTML = g.fn ? `<b>Function (UniProt):</b> ${esc(g.fn.replace(/\s*\{ECO:[^}]*\}/g, ''))}` : '';
+
+  $('loc-sum').textContent = g.sp ? `Signal peptide at residues 1–${g.sp[1]}: enters the secretory pathway.` : 'No signal peptide annotated.';
+  $('loc').innerHTML = g.loc.map(l => `<div class="row"><div>${esc(l.t)}</div><div class="src">UniProt · ${ev(l.k)}</div></div>`).join('') +
+    (g.gog.cellular_component.length ? `<p class="h3">GO cellular component</p>${g.gog.cellular_component.slice(0, 8).map(goTag).join('')}` : '') +
+    (g.comp.length ? `<p class="sum" style="margin:10px 0 6px">COMPARTMENTS (STRING, integrated)</p>${g.comp.slice(0, 6).map(c => `<span class="tag">${esc(c)}</span>`).join('')}` : '');
+
+  const e = g.expr;
+  $('ex-sum').innerHTML = (e ? esc(`${e.cls}. Median ${fmt(e.med)} TPM; detected (TPM ≥ 1) in ${Math.round(e.prev * 100)}% of samples. Each dot is the median of one condition (${e.all.length} conditions).`) : 'No expression of its own in KOEXA.')
+    + (kxu ? ` <a class="ext" href="${esc(kxu)}">Sample-level expression in KOEXA →</a>` : '');
+  $('conds').innerHTML = e ? `<p class="sum" style="margin:6px 0 2px">Highest-expression conditions</p>` + e.top.slice(0, 5).map(([c, v]) => `<div class="c"><span title="${esc(c)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c)}</span><div class="bar"><i style="width:${Math.log10(v + 1) / Math.log10(e.top[0][1] + 1) * 100}%"></i></div><span class="num">${fmt(v)}</span></div>`).join('') : '';
+  strip(g);
+
+  const nd = g.nint[0] - g.nint[1];
+  $('int-sum').textContent = g.nint[0] ? `${g.nint[0]} partners with score ≥ 700. ${nd ? nd + ' rely only on evidence transferred from other species or on text mining.' : 'All have some A. oryzae data (co-expression, gene neighborhood or text mining).'} No interaction experiments in A. oryzae.` : 'No STRING partners with score ≥ 700.';
+  $('int').innerHTML = g.inter.length ? g.inter.map(p => `<div class="p"><div><b>${gl(p.partner, esc(p.name))}</b><small><span class="mono">${gl(p.partner)}</span> · ${p.direct ? 'direct data' : 'transferred only'}${p.physical ? ' · physical' : ''}</small></div><div class="bar"><i style="width:${p.score / 10}%"></i></div><div class="num">${p.score}</div></div>`).join('') : '<div class="empty">No high-confidence partners. This may reflect missing data for this gene, not absence of interactions.</div>';
+
+  $('met-sum').textContent = g.ec.length ? `Enzyme ${g.ec.map(x => x[0]).join(', ')}.` : (g.ko.length ? `KEGG ortholog ${g.ko.join(', ')}, no enzyme activity annotated.` : 'No metabolic annotation.');
+  $('met').innerHTML = metTable(g)
+    + (g.paths.length ? `<p class="h3">KEGG pathways · from the KO assigned to this gene ${ev('auto')}</p>` + g.paths.map(x => `<div class="pw"><a class="ext" href="https://www.kegg.jp/pathway/${esc(x.id)}" target="_blank" rel="noopener">${esc(x.name)}</a><span class="src mono">${esc(x.id)}</span></div>`).join('') : '')
+    + (g.react.length ? `<p class="h3">Reactome · human pathways mapped to A. oryzae by orthology (STRING v12.5) ${ev('orth')}</p>` + g.react.map(x => `<div class="pw"><a class="ext" href="https://reactome.org/content/detail/${esc(x.id)}" target="_blank" rel="noopener">${esc(x.name)}</a><span class="src mono">${esc(x.id)}</span></div>`).join('') + `<p class="sum" style="margin:6px 0 0">Reactome curates human biology; these are hypotheses for the fungus, not demonstrated pathways.</p>` : '');
+
+  $('evo-sum').textContent = 'Families and orthology; presence across the 23 strains will come from CAoGDX.';
+  $('evo').innerHTML = `<dl class="kv">${g.kog.length ? `<dt>KOG</dt><dd>${g.kog.map(([k, l]) => `<span class="mono">${esc(k)}</span> ${esc(l)}`).join('<br>')}</dd>` : ''}<dt>Strains</dt><dd><a class="ext" href="${esc(g.links['CAoGDX (23 strains)'])}">view in CAoGDX</a> <span class="sum">· table requested from NRIB</span></dd></dl>`;
+
+  $('ids-sum').innerHTML = amb ? '<span class="warn">Some identifiers are ambiguous: they point to more than one gene (identical copies).</span>' : 'No ambiguous identifiers.';
+  $('al').innerHTML = `<dl class="kv">${g.aliases.map(a => `<dt>${esc(a.ns.replace(/_/g, ' '))}</dt><dd class="mono">${a.v.map(x => esc(x.a) + (x.amb ? ' <span class="warn">ambiguous</span>' : '')).join(', ')}</dd>`).join('')}</dl>`;
+  $('links').innerHTML = Object.entries(g.links).map(([k, u]) => `<a class="ext" href="${esc(u)}">${esc(k)}</a>`).join('');
+  $('psim-sum').textContent = 'Protein-Specific Information Matrix: one row per feature, one column per source.';
+  $('psim').innerHTML = psimRows(g);
+  const ngo = g.gog.cellular_component.length + g.gog.molecular_function.length + g.gog.biological_process.length;
+  const nexp = [...g.gog.cellular_component, ...g.gog.molecular_function, ...g.gog.biological_process].filter(x => x.k === 'exp').length;
+  $('go-sum').textContent = `${ngo} terms, ${nexp} with experimental evidence. Repeated terms are merged; hover a term to see every source and evidence code.`;
+  $('go').innerHTML = [['molecular_function', 'Molecular function'], ['biological_process', 'Biological process'], ['cellular_component', 'Cellular component']].map(([k, l]) => g.gog[k].length ? `<p class="h3">${l}</p>${g.gog[k].map(goTag).join('')}` : '').join('');
+  $('doms').innerHTML = g.dom.length ? g.dom.map(d => `<div class="dm"><span class="sw"></span><div><a class="ext" href="https://www.ebi.ac.uk/interpro/entry/pfam/${esc(d.id)}/" target="_blank" rel="noopener"><b>${esc(d.name)}</b></a> ${esc(d.ipr_name)}<small>residues ${d.start}–${d.end} · Pfam <span class="mono">${esc(d.id)}</span>${d.ipr ? ` · InterPro <a class="ext mono" href="https://www.ebi.ac.uk/interpro/entry/InterPro/${esc(d.ipr)}/" target="_blank" rel="noopener">${esc(d.ipr)}</a>` : ''}</small></div></div>`).join('') + `<p class="dsrc">Source: ${esc(g.dom[0].src)}. Click a domain to read what it is.</p>` : '';
+  protein(g);
+  SQ = null; $('seq-sum').textContent = 'Loading the genomic region…'; $('seqtabs').innerHTML = ''; $('seqinfo').textContent = ''; renderSeq(g);
+}
+const ro1 = new ResizeObserver(() => cur && protein(cur)); ro1.observe($('pfig'));
+const ro2 = new ResizeObserver(() => cur && strip(cur)); ro2.observe($('efig'));
+const route = () => render(location.hash.slice(1));
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (/^AO09\d{10}$/.test(h) && (!cur || cur.id !== h)) go(h); });
+const h0 = location.hash.slice(1);
+go(BYID.has(h0) ? h0 : (BYID.has('AO090023000944') ? 'AO090023000944' : GENES[0][0]));
+})();
+</script>

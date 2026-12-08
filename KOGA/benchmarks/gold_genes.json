@@ -1,0 +1,15 @@
+{
+  "_about": "Fatos de referência conferidos à mão contra as páginas originais (2026-12-02). Cada item é testado a cada benchmark. Adicione genes que você conhece bem.",
+  "checks": [
+    {"gene": "AO090003000554", "label": "ndc80 → UniProt Q2UL45", "kind": "alias", "namespace": "UniProt", "value": "Q2UL45"},
+    {"gene": "AO090003000554", "label": "ndc80 → KO K11547", "kind": "claim", "attribute": "kegg_ko", "value": "K11547"},
+    {"gene": "AO090003000554", "label": "ndc80 → Pfam PF03801 (Ndc80_HEC)", "kind": "claim", "attribute": "pfam", "value": "PF03801"},
+    {"gene": "AO090003000554", "label": "ndc80 → alias antigo AO070288000035", "kind": "alias", "namespace": "AO070", "value": "AO070288000035"},
+    {"gene": "AO090120000196", "label": "amyB → EC 3.2.1.1 (α-amilase)", "kind": "claim", "attribute": "ec", "value": "3.2.1.1"},
+    {"gene": "AO090120000196", "label": "amyB → peptídeo sinal (secretada)", "kind": "claim", "attribute": "signal_peptide", "value": "*"},
+    {"gene": "AO090120000196", "label": "amyB/amyC: UniProt P0C1B3 marcado ambíguo", "kind": "ambiguous", "namespace": "UniProt", "value": "P0C1B3"},
+    {"gene": "AO090010000746", "label": "glaA → EC 3.2.1.3 (glucoamilase)", "kind": "claim", "attribute": "ec", "value": "3.2.1.3"},
+    {"gene": "AO090003001208", "label": "amyR → UniProt Q2UJH7", "kind": "alias", "namespace": "UniProt", "value": "Q2UJH7"},
+    {"gene": "AO090003001208", "label": "amyR → localização nuclear (GO:0005634)", "kind": "claim", "attribute": "go_component", "value": "GO:0005634"}
+  ]
+}
