@@ -72,8 +72,34 @@ export interface KogaCard {
   nint: [number, number];
   aliases: { ns: string; v: { a: string; amb: boolean }[] }[];
   links: Record<string, string>;
+  /** Engineering events from D2Oryzae (see KogaEngineeringEvent). */
+  eng: KogaEngineeringEvent[];
+  /** True only when a strain carrying this intervention was actually built. */
+  engineered: boolean;
   /** KOEXA summary, present when exported without --no-expr. */
   expr: { cls: string; med: number; rank: number; prev: number; tau: number } | null;
+}
+
+/**
+ * One genetic intervention indexed by D2Oryzae from the review literature and
+ * attached to an A. oryzae gene. `conf` is "Native" when the intervention was
+ * made in A. oryzae itself; otherwise the evidence comes from an ortholog in
+ * another fungus and `conf` ("High"/"Medium"/"Low") grades that orthology call,
+ * not the experiment.
+ */
+export interface KogaEngineeringEvent {
+  /** D2Oryzae record id, e.g. "D2OR-0045". */
+  row: string;
+  /** The finding, followed by " Source: <review, page> | <primary citation>". */
+  text: string;
+  /** Gene and organism the evidence came from, e.g. "veA (Aspergillus spp.)". */
+  src: string;
+  /** "Native", or the confidence of the orthology call. */
+  conf: string;
+  /** Why this A. oryzae gene: OrthoMCL group, identity, coverage, RBH. */
+  basis: string;
+  /** D2Oryzae release, e.g. "v01". */
+  release: string;
 }
 
 type IndexRow = [string, string, string, string, number, number];

@@ -51,6 +51,8 @@ Ele roda, nesta ordem:
 ```
 1. KOEXA:  atlas refresh                 (banco, matrizes, JSON do app)
 2. KOGA:   scripts/build_koga.py          (só com -BuildKoga: refaz koga.duckdb)
+           scripts/build_psim.py          (idem: psim, gene_status; o export depende delas)
+           scripts/annotate_engineering.py (idem: camada de engenharia do D2Oryzae)
 3. KOGA:   build_site.ps1                 (gera site/ E exporta para o KOEXA)
 ```
 
@@ -86,6 +88,31 @@ Na dúvida sobre onde colocar um dado novo:
 - **É uma medida de expressão, uma amostra, uma condição, um estudo?** KOEXA.
 - **É uma afirmação sobre o gene ou a proteína, venha de onde vier?** KOGA, como
   `claim`, com fonte, release e evidência.
-- **Liga um gene a um trabalho publicado (intervenção, fenótipo)?** Ainda não tem
-  casa. É a camada seguinte, a da literatura (ver o documento do KOIA). Vai se
-  apoiar no AO09 e na ortologia do KOGA — não invente uma chave nova para ela.
+- **Liga um gene a um trabalho publicado (intervenção, fenótipo)?** D2Oryzae. A
+  extração sai das revisões para uma planilha em `D2Oryzae/`, o
+  `scripts/annotate_engineering.py` do KOGA a transforma em claims
+  (`engineering_evidence` e `engineered`) com a ortologia que justifica o gene de
+  *A. oryzae*, e o `export_site.py` a leva para os campos `eng` e `engineered` da
+  ficha. Não invente chave nova: tudo é endereçado pelo AO09.
+
+## 6. A camada de engenharia no app (2026-12-16)
+
+A aba **Engineering** da página do gene mostra os eventos do D2Oryzae
+(`app/web/src/components/gene/GeneEngineeringPanel.tsx`, tipos em
+`src/data/koga.ts`). Ela lê os mesmos campos `eng`/`engineered` do export, sem
+banco próprio nem chamada de rede extra.
+
+O que a interface precisa continuar deixando explícito, porque é o que separa
+uma hipótese de um resultado:
+
+- **`conf` significa duas coisas diferentes.** `Native` quer dizer que a
+  intervenção foi feita no próprio *A. oryzae*. Qualquer outro valor
+  (High/Medium/Low) é a confiança da **chamada de ortologia**, não da qualidade
+  do experimento. Nunca apresentar os dois como a mesma escala.
+- **`engineered: false`** quer dizer que nenhuma linhagem foi construída: são
+  alvos propostos ou medidas de expressão. O painel avisa.
+- **Aba vazia não é ausência de evidência.** A mensagem diz que nenhuma das
+  revisões lidas até agora relatou intervenção, não que o gene nunca foi
+  modificado.
+- **O `basis` fica sempre acessível** (grupo OrthoMCL, identidade, cobertura,
+  RBH), porque a ortologia é o elo mais fraco da transferência.

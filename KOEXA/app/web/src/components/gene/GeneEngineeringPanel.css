@@ -1,0 +1,143 @@
+/* Engineering tab: D2Oryzae interventions on KOEXA tokens.
+   Confidence colours reuse the status ramp, because that is exactly what they
+   are -- a warning about how much weight an event carries. */
+.ge {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-size: var(--text-sm);
+  line-height: var(--line-normal);
+  color: var(--text-primary);
+  padding: var(--space-4) 0;
+}
+
+.ge__summary {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+}
+.ge__summary b {
+  color: var(--text-primary);
+}
+
+.ge__caveat {
+  margin: 0;
+  padding: var(--space-3);
+  border-left: 3px solid var(--status-warning);
+  background: var(--surface-sunken);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--text-secondary);
+}
+
+.ge__empty {
+  margin: 0;
+  padding: var(--space-5);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  max-width: 70ch;
+}
+.ge__empty b {
+  color: var(--text-primary);
+}
+
+.ge__events {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ge__event {
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  padding: var(--space-4);
+}
+
+.ge__event-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.ge__conf {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+}
+/* "In A. oryzae": direct evidence, the only kind that needs no transfer. */
+.ge__conf--native {
+  background: var(--accent-wash);
+  color: var(--accent-strong);
+}
+.ge__conf--high {
+  background: #e6f4e6;
+  color: var(--status-good-text);
+}
+.ge__conf--medium {
+  background: #fdf1d9;
+  color: var(--status-warning-text);
+}
+.ge__conf--low {
+  background: #fbe6e6;
+  color: var(--status-critical-text);
+}
+
+.ge__source-gene {
+  font-size: var(--text-base);
+}
+
+.ge__row {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.ge__finding {
+  margin: 0 0 var(--space-2);
+  max-width: 85ch;
+}
+
+.ge__cite {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  max-width: 85ch;
+}
+
+.ge__basis {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+.ge__basis summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.ge__basis p {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--border-hairline);
+  max-width: 85ch;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ge__conf--high {
+    background: #16341a;
+    color: #7fd18a;
+  }
+  .ge__conf--medium {
+    background: #3a2d10;
+    color: #e3b457;
+  }
+  .ge__conf--low {
+    background: #3a1d1d;
+    color: #e58a72;
+  }
+}

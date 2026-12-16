@@ -6,7 +6,7 @@ for aprovada para execução, ela vai para o `TODO.md` e, se não for trivial, p
 **Regra deste arquivo:** ideias novas sugeridas pelo agente são apresentadas na conversa e só entram aqui
 depois de aprovadas. Ideias do Bruno entram direto.
 
-Última atualização: 2026-11-19. A coluna "O que já existe" foi conferida no repositório em 2026-11-05.
+Última atualização: 2026-12-09. A coluna "O que já existe" foi conferida no repositório em 2026-11-05.
 
 ## 1. Usos do KOEXA
 
@@ -29,6 +29,29 @@ depois de aprovadas. Ideias do Bruno entram direto.
 | 2.4 | **Co-expressão no app** (no pedido original veio com "novamente?") | A análise existe; o app ainda não mostra | Item já previsto no `TODO.md`: "Web network view" (tabela de arestas, troca de modo, filtros de mutual rank e de suporte, consulta por conjunto de genes, painel de enriquecimento, comunidades) |
 | 2.5 | **Codon usage global do *A. oryzae*** | CDS em `database/FungiDB_v71/FungiDB-71_AoryzaeRIB40_AnnotatedCDSs.fasta` | Calcular e mostrar |
 | 2.6 | **Fungo em 3D, didático:** desenhar a célula/hifa do fungo em 3D e colorir cada parte pela expressão das funções importantes (glicólise, via das pentoses-fosfato, metabolismo secundário, proteínas de membrana, núcleo, vesículas etc.), por estudo ou condição. Ideia do Bruno (2026-11-18), "possível ideia", com foco didático | Localização subcelular por gene na planilha UniProt (`Subcellular location [CC]`: núcleo, citoplasma, membrana, mitocôndria, RE, Golgi, vacúolo, peroxissomo, secretado), GO, EC e "Pathway"; expressão por gene e condição já no app. Front-end React + TypeScript + Vite (ADR 0005), sem biblioteca 3D hoje | Definir os conjuntos de genes por compartimento e por via (curados, não só GO); escolher a biblioteca 3D (por exemplo three.js); desenhar o modelo; agregar a expressão por conjunto (mediana ou média de TPM) e mostrar o número de genes por parte. Cuidado: a localização do UniProt é anotação/predição, e um gene pode estar em mais de um compartimento |
+| 2.7 | **Filtro por faixa de massa (kDa)**, para ajudar a identificar bandas de gel. Ideia do Bruno (2026-12-09): no SDS-PAGE do sobrenadante aparecem proteínas secretadas e a gente quer saber quais poderiam ser aquelas bandas. Filtrar por uma faixa (ex.: 55–70 kDa), cruzando com o conjunto `secreted` e com a expressão na condição do experimento, dá uma lista de candidatos ordenada por TPM (detalhes abaixo) | Massa por proteína na ficha do KOGA (campo `mass`, e o peptídeo sinal em `sp`; ver `app/web/src/data/koga.ts`), conjunto `secreted` (`metadata/gene_sets/`, ADR 0010), expressão por condição e os filtros de cepa/condição já no app | Expor a faixa de massa como filtro na barra superior; decidir se filtra pela massa do precursor ou da proteína madura; ordenar os candidatos por TPM na condição escolhida |
+
+### Detalhes do filtro por massa (2.7)
+
+O caso de uso é concreto: rodou um gel do sobrenadante, apareceu uma banda forte em torno de 60 kDa, e a
+pergunta é "que proteína é essa?". Hoje isso se responde na mão. A resposta útil é uma lista curta de
+candidatos: proteínas **secretadas**, de massa compatível com a banda, **expressas naquela condição**.
+
+Três cuidados, em ordem de importância:
+
+1. **A massa do gel não é a massa do precursor.** O peptídeo sinal é clivado, então a proteína madura é
+   menor — tipicamente 2 a 3 kDa a menos. O KOGA já guarda as coordenadas do peptídeo sinal (`sp`), então dá
+   para calcular a massa madura, que é a que deve ser comparada com o gel.
+2. **Glicosilação desloca a banda para cima**, às vezes muito. Em *A. oryzae*, proteína secretada
+   N-glicosilada pode correr bem acima da massa calculada. Ou seja: a faixa do filtro precisa ser
+   assimétrica, ou pelo menos o app deve avisar que a banda observada tende a ser maior que a prevista.
+   Proteólise e processamento de pró-peptídeos puxam para o outro lado.
+3. **Expressão alta não garante banda, e banda não garante expressão alta.** O TPM ordena os candidatos por
+   plausibilidade; não prova identidade. A conclusão de verdade vem de espectrometria de massas — isto aqui
+   é uma ferramenta para gerar hipóteses e decidir o que vale sequenciar.
+
+Extensão natural: aceitar a massa observada e uma tolerância (ex.: 60 kDa ± 10%) em vez de uma faixa bruta, e
+mostrar, ao lado de cada candidato, a massa do precursor e a da madura.
 
 ### Detalhes da rede de metabólitos (2.3)
 

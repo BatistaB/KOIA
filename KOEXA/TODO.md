@@ -1296,3 +1296,33 @@ studies sees an artefact: the old behaviour table calls it `constitutive_high`, 
 - [ ] Improve the gene function descriptions (today mostly FungiDB text such as "Ortholog(s) have ..."); consider also showing the gene structure (exons/introns, UTRs, CDS) on the gene page. Related: AlphaFold protein structure (docs/ideias.md 2.2).
 - [ ] Add a detailed Gene Ontology view per gene (all three aspects, with term names and evidence), organised so it is easy to search *A. oryzae* genes by GO (browse by term, search by term, genes of a term with their expression class). The GO data already exists (`database/GeneOntology/go-basic.obo`, FungiDB GAF files, coexpression enrichment).
 - [ ] Improve the visualisations and filters in the app (specifics to be defined by the user).
+
+## Engineering layer in the app (2026-12-16)
+
+The D2Oryzae engineering evidence was already reaching the app's data folder
+(`eng`/`engineered` in `public/data/koga/g/*.json`, written by KOGA's
+`build_site.ps1`), but nothing rendered it. Now it has an "Engineering" tab.
+
+- [x] Type `eng` and `engineered` in `app/web/src/data/koga.ts`
+      (`KogaEngineeringEvent`), documenting that `conf` is "Native" for work
+      done in *A. oryzae* itself and otherwise grades the **orthology call**,
+      not the experiment.
+- [x] `GeneEngineeringPanel` + CSS: per-event card with the confidence badge,
+      source gene and organism, D2OR record id, the literal finding, the
+      citation, and the orthology basis behind a disclosure.
+- [x] Third tab in `GeneWorkspace`, with a badge counting the events (one cached
+      KOGA lookup; no extra request).
+- [x] Honest empty state: "an empty tab does not mean the gene has never been
+      modified", only that no review read so far reported one.
+- [x] Caveat banners: when `engineered` is false (no strain was built) and when
+      nothing was done in *A. oryzae* at all.
+- [x] Checked in the browser on crzA (`AO090001000491`, 3 carried-over events)
+      and amyR (`AO090003001208`, empty). `tsc -b` and `oxlint` clean.
+- [ ] Coverage today is 80 of 12,090 genes, from D2Oryzae v01 (11 reviews). Grows
+      with each new review batch; no app change needed for that.
+- [ ] Not done: a way to *browse* the engineering layer (list every gene with
+      events, filter by confidence/organism/phenotype). Today it is only
+      reachable one gene at a time. This is what turns it into the "systematic
+      cross-review" the KOIA spec asks for.
+- [ ] Not done: surfacing it on the homepage or in search (e.g. "has engineering
+      evidence" as a gene-set style filter).
