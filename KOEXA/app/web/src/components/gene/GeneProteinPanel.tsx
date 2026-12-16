@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { loadKogaCard, type EvidenceKind, type KogaCard, type KogaGoTerm } from "../../data/koga";
 import { Skeleton } from "../common/Skeleton";
 import { GeneSequence } from "./GeneSequence";
+import { EngineeringEvents } from "./GeneEngineeringPanel";
+import { engineeringSummary } from "../../lib/engineering";
 import "./GeneProteinPanel.css";
 
 /*
@@ -717,11 +719,8 @@ export function GeneProteinPanel({ geneId, onOpenGene, onShowExpression }: Props
           </dl>
         </Card>
 
-        <Card id="gp-eng" title="Engineering" summary="Genetic interventions and phenotypes, in A. oryzae and in orthologs from other fungi.">
-          <Empty>
-            <b>No interventions indexed in this version.</b> This section will come from the KOIA literature and patent corpus, not yet integrated. An
-            empty section does not mean the gene has never been modified.
-          </Empty>
+        <Card id="gp-eng" wide title="Engineering" summary={engineeringSummary(g)}>
+          <EngineeringEvents card={g} />
         </Card>
 
         <Card

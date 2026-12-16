@@ -1307,11 +1307,14 @@ The D2Oryzae engineering evidence was already reaching the app's data folder
       (`KogaEngineeringEvent`), documenting that `conf` is "Native" for work
       done in *A. oryzae* itself and otherwise grades the **orthology call**,
       not the experiment.
-- [x] `GeneEngineeringPanel` + CSS: per-event card with the confidence badge,
+- [x] `EngineeringEvents` + CSS: per-event card with the confidence badge,
       source gene and organism, D2OR record id, the literal finding, the
       citation, and the orthology basis behind a disclosure.
-- [x] Third tab in `GeneWorkspace`, with a badge counting the events (one cached
-      KOGA lookup; no extra request).
+- [x] It fills the **Engineering card that the Gene & Protein tab already had**
+      (`gp-eng`, until now a "not yet integrated" placeholder), not a tab of its
+      own. A first attempt added a third tab; the user asked for it in the page
+      itself, in a box that scrolls. Reuses the card the panel already loaded,
+      so there is no second request.
 - [x] Honest empty state: "an empty tab does not mean the gene has never been
       modified", only that no review read so far reported one.
 - [x] Caveat banners: when `engineered` is false (no strain was built) and when

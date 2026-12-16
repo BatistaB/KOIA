@@ -4,19 +4,9 @@
 .ge {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   font-size: var(--text-sm);
   line-height: var(--line-normal);
-  color: var(--text-primary);
-  padding: var(--space-4) 0;
-}
-
-.ge__summary {
-  margin: 0;
-  font-size: var(--text-base);
-  color: var(--text-secondary);
-}
-.ge__summary b {
   color: var(--text-primary);
 }
 
@@ -41,10 +31,17 @@
   color: var(--text-primary);
 }
 
+/* The card keeps its own height: a gene with seven events scrolls here instead
+   of pushing the rest of the tab down. ~2.5 events are visible at rest, so it
+   is obvious there is more below. */
 .ge__events {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  max-height: 420px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: var(--space-2);
 }
 
 .ge__event {
